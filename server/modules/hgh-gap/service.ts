@@ -35,6 +35,7 @@ export async function runHghReport(trigger: 'scheduled' | 'manual' = 'manual') {
         totalPlaylistSongs: result.totalPlaylistSongs,
         ministeredTitles: result.ministeredTitles,
         unministeredSongs: result.unministeredSongs,
+        optedOutSongs: result.optedOutSongs,
         suggestedNext: result.suggestedNext,
       },
     },

@@ -47,6 +47,8 @@ function pinMutationsOnly(req: Request, res: Response, next: NextFunction) {
 }
 
 app.use('/api/test', pinMutationsOnly);
+// HGH gap opt-outs — PIN required to change which songs are hidden
+app.use('/api/hgh/opt-outs', pinMutationsOnly);
 // Contacts — PIN required for all methods (GET exposes names/emails)
 app.use('/api/contacts', checkPin);
 

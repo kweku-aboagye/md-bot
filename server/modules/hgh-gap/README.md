@@ -10,6 +10,7 @@ Compares the HGH YouTube playlist against linked recordings in the HGH sheet to 
 - `service.ts` exposes the shared send path for scheduled and manual runs
 - `email.ts` contains the single shared report email format
 - `routes.ts` mounts the gap endpoints
+- `opt-outs.ts` stores songs the MD has opted out of (`hgh_song_opt_outs` table)
 
 ## Matching Rules
 
@@ -21,6 +22,17 @@ Compares the HGH YouTube playlist against linked recordings in the HGH sheet to 
 
 - `GET /api/hgh/status`
 - `POST /api/test/hgh-gap-tracker`
+- `POST /api/hgh/opt-outs` (`{ videoId, title }`, PIN-protected)
+- `DELETE /api/hgh/opt-outs/:videoId` (PIN-protected)
+
+## Opt-outs
+
+- we contribute to the playlist but don't own it, so songs we won't do are opted out here instead of removed from YouTube
+- opted-out songs are left out of `unministeredSongs`, the suggested next song, the Remaining count, and the email list
+- they are returned separately as `optedOutSongs`; the dashboard lists them in a collapsed "Opted out" section with an "Opt back in" button
+- the email shows only a one-line note with the opted-out count
+- a song that was ministered anyway still counts as ministered
+- if the database is unreachable, the report runs with no opt-outs applied
 
 ## Schedule
 

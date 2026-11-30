@@ -2,6 +2,7 @@ import { google } from 'googleapis';
 import { HGH_ARCHIVES_TAB, HGH_DATA_START_ROW, HGH_SHEET_ID, HGH_SHEET_TAB, HGH_YOUTUBE_PLAYLIST_ID } from '../../core/config/resources';
 import { readColumnLinks } from '../../core/google/sheets';
 import { log } from '../../core/logging/log';
+import { listOptedOutVideoIds } from './opt-outs';
 import type { HghGapResult, HghPlaylistSong } from './types';
 
 // ── YouTube playlist reader ───────────────────────────────────────────────────
@@ -86,18 +87,22 @@ export async function fetchMinisteredVideoIds(): Promise<Set<string>> {
 export async function runHghGapFinder(): Promise<HghGapResult> {
   log('Starting HGH gap finder (video ID matching)', 'hgh-gap');
 
-  const [playlistSongs, ministeredIds] = await Promise.all([
+  const [playlistSongs, ministeredIds, optedOutIds] = await Promise.all([
     fetchPlaylistSongs(HGH_YOUTUBE_PLAYLIST_ID),
     fetchMinisteredVideoIds(),
+    listOptedOutVideoIds(),
   ]);
 
-  const unministeredSongs = playlistSongs.filter(v => !ministeredIds.has(v.videoId));
+  // A song that was ministered counts as ministered even if it was opted out.
+  const neverMinistered   = playlistSongs.filter(v => !ministeredIds.has(v.videoId));
+  const unministeredSongs = neverMinistered.filter(v => !optedOutIds.has(v.videoId));
+  const optedOutSongs     = neverMinistered.filter(v =>  optedOutIds.has(v.videoId));
   const ministeredSongs   = playlistSongs.filter(v =>  ministeredIds.has(v.videoId));
   const ministeredTitles  = ministeredSongs.map(v => v.title);
   const suggestedNext     = unministeredSongs.length > 0 ? unministeredSongs[0] : null;
 
   log(
-    `HGH gap finder: ${playlistSongs.length} in playlist, ${ministeredIds.size} linked IDs, ${unministeredSongs.length} never ministered`,
+    `HGH gap finder: ${playlistSongs.length} in playlist, ${ministeredIds.size} linked IDs, ${unministeredSongs.length} never ministered, ${optedOutSongs.length} opted out`,
     'hgh-gap'
   );
 
@@ -105,6 +110,7 @@ export async function runHghGapFinder(): Promise<HghGapResult> {
     totalPlaylistSongs: playlistSongs.length,
     ministeredTitles,
     unministeredSongs,
+    optedOutSongs,
     suggestedNext,
     ranAt: new Date().toISOString(),
   };

@@ -48,3 +48,12 @@ export const smsHistory = pgTable('sms_history', {
   status: text('status').notNull(),
   error: text('error'),
 });
+
+// Songs the MD has opted out of from the HGH playlist. The playlist is owned by
+// someone else, so opting out here hides a song from the gap report without
+// touching YouTube.
+export const hghSongOptOuts = pgTable('hgh_song_opt_outs', {
+  videoId: text('video_id').primaryKey(),
+  title: text('title').notNull(),
+  optedOutAt: timestamp('opted_out_at', { withTimezone: true }).notNull(),
+});
