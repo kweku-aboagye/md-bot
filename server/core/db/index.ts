@@ -69,4 +69,12 @@ export async function ensureInternalTables() {
       consented_at timestamptz not null
     )
   `);
+
+  await pool.query(`
+    create table if not exists hgh_song_opt_outs (
+      video_id text primary key,
+      title text not null,
+      opted_out_at timestamptz not null
+    )
+  `);
 }

@@ -4,6 +4,7 @@ import {
   Card, SectionHeader, Badge, StatusDot,
   SheetLink, RunButton, LoadingState, ErrorState,
 } from '../components/ui';
+import { useAuth } from '../auth-context';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface PwSection {
@@ -22,11 +23,12 @@ interface CelestialStatus { targetSunday: string; services: CelestialServiceStat
 interface HghServiceStatus { date: string; songSelected: boolean; title?: string | null }
 interface HghSelectionStatus { targetSunday: string; services: HghServiceStatus[]; songSelected: boolean }
 
-interface GapSong { title: string; url?: string | null }
+interface GapSong { videoId: string; title: string; url?: string | null }
 interface HghStatus {
   totalPlaylistSongs: number;
   ministeredTitles: string[];
   unministeredSongs: GapSong[];
+  optedOutSongs?: GapSong[];
   suggestedNext: GapSong | null;
 }
 
@@ -399,14 +401,82 @@ function ZamarPanel() {
 }
 
 // ── Panel 5: HGH Gap Report ───────────────────────────────────────────────────
+// Opt-out/opt-in requests go through the same PIN flow as RunButton.
+function useOptOutToggle(onDone: () => void) {
+  const { showPinModal } = useAuth();
+  const [pendingId, setPendingId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  function toggle(song: GapSong, optOut: boolean) {
+    async function send(pin?: string) {
+      setPendingId(song.videoId);
+      setError(null);
+      try {
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+        if (pin) headers['x-dashboard-pin'] = pin;
+        const res = optOut
+          ? await fetch('/api/hgh/opt-outs', {
+              method: 'POST',
+              headers,
+              body: JSON.stringify({ videoId: song.videoId, title: song.title }),
+            })
+          : await fetch(`/api/hgh/opt-outs/${encodeURIComponent(song.videoId)}`, { method: 'DELETE', headers });
+        if (res.status === 401) {
+          setPendingId(null);
+          showPinModal(send, 'Wrong PIN — try again');
+          return;
+        }
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok || body.ok === false) throw new Error(body.message ?? `Server error ${res.status}`);
+        onDone();
+      } catch (e) {
+        setError(e instanceof Error ? e.message : 'Network error — is the server running?');
+      }
+      setPendingId(null);
+    }
+    showPinModal(send);
+  }
+
+  return { toggle, pendingId, error };
+}
+
+function GapSongRow({ song, index, actionLabel, busy, dimmed, onAction }: {
+  song: GapSong;
+  index?: number;
+  actionLabel: string;
+  busy: boolean;
+  dimmed?: boolean;
+  onAction: () => void;
+}) {
+  return (
+    <div className="song-row" style={{ padding: "8px 4px", alignItems: "center", opacity: dimmed ? 0.6 : 1 }}>
+      {index !== undefined && <span className="song-row__index" style={{ width: 22 }}>{index}</span>}
+      {song.url
+        ? <a href={song.url} target="_blank" rel="noreferrer" className="song-row__title song-row__link">
+            {song.title}
+          </a>
+        : <span className="song-row__title">{song.title}</span>
+      }
+      <button type="button" className="row-action-button" onClick={onAction} disabled={busy}>
+        {busy ? "…" : actionLabel}
+      </button>
+    </div>
+  );
+}
+
 function GapTrackerPanel() {
   const { data, loading, error, reload } = useFetch<HghStatus>('/api/hgh/status');
   const [expanded, setExpanded] = useState(false);
+  const [showOptedOut, setShowOptedOut] = useState(false);
+  const { toggle, pendingId, error: toggleError } = useOptOutToggle(() => reload());
 
   const total        = data?.totalPlaylistSongs ?? 0;
   const ministered   = data?.ministeredTitles?.length ?? 0;
   const unministered = data?.unministeredSongs ?? [];
-  const pct          = total > 0 ? Math.round((ministered / total) * 100) : 0;
+  const optedOut     = data?.optedOutSongs ?? [];
+  // Opted-out songs are out of scope, so progress is measured against the rest.
+  const inScope      = total - optedOut.length;
+  const pct          = inScope > 0 ? Math.round((ministered / inScope) * 100) : 0;
   const visible      = expanded ? unministered : unministered.slice(0, 3);
   const progressStyle = {
     width: `${pct}%`,
@@ -417,7 +487,7 @@ function GapTrackerPanel() {
     <Card className="dashboard-span-full">
       <SectionHeader accent={T.yellow} icon="🔍" title="His Glory Heralds Gap Report" subtitle="Shows songs not yet ministered from the playlist" />
 
-      {loading && <LoadingState />}
+      {loading && !data && <LoadingState />}
       {error && <ErrorState message={error} onRetry={reload} />}
 
       {data && (
@@ -451,6 +521,10 @@ function GapTrackerPanel() {
             </div>
           )}
 
+          {toggleError && (
+            <div className="state-copy" style={{ color: T.red, marginBottom: 10 }}>{toggleError}</div>
+          )}
+
           {unministered.length > 0 && (
             <>
               <div className="subsection-label" style={{ fontSize: 12, color: T.muted, marginBottom: 10 }}>
@@ -458,15 +532,14 @@ function GapTrackerPanel() {
               </div>
               <div className="song-list">
                 {visible.map((song, i) => (
-                  <div key={i} className="song-row" style={{ padding: "8px 4px" }}>
-                    <span className="song-row__index" style={{ width: 22 }}>{i + 1}</span>
-                    {song.url
-                      ? <a href={song.url} target="_blank" rel="noreferrer" className="song-row__title song-row__link">
-                          {song.title}
-                        </a>
-                      : <span className="song-row__title">{song.title}</span>
-                    }
-                  </div>
+                  <GapSongRow
+                    key={song.videoId}
+                    song={song}
+                    index={i + 1}
+                    actionLabel="Opt out"
+                    busy={pendingId === song.videoId}
+                    onAction={() => toggle(song, true)}
+                  />
                 ))}
               </div>
               {unministered.length > 3 && (
@@ -475,6 +548,33 @@ function GapTrackerPanel() {
                 </button>
               )}
             </>
+          )}
+
+          {optedOut.length > 0 && (
+            <div style={{ marginTop: 18 }}>
+              <button
+                type="button"
+                onClick={() => setShowOptedOut(v => !v)}
+                className="ghost-button"
+                style={{ color: T.muted, marginTop: 0 }}
+              >
+                {showOptedOut ? "▾" : "▸"} Opted out ({optedOut.length}) — hidden from the list and email
+              </button>
+              {showOptedOut && (
+                <div className="song-list" style={{ marginTop: 8 }}>
+                  {optedOut.map(song => (
+                    <GapSongRow
+                      key={song.videoId}
+                      song={song}
+                      actionLabel="Opt back in"
+                      dimmed
+                      busy={pendingId === song.videoId}
+                      onAction={() => toggle(song, false)}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
           )}
         </>
       )}
