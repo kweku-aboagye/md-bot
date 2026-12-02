@@ -32,7 +32,7 @@
     "@types/node-cron": "^3.0.11",
     "@types/nodemailer": "^8.0.0",
     "@types/pg": "^8.11.10",
-    "concurrently": "^9.2.4",
+    "concurrently": "^9.2.5",
     "drizzle-kit": "^0.31.4",
     "railway": "^3.16.0",
     "tsx": "^4.20.5",
