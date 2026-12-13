@@ -1,0 +1,41 @@
+# Dependabot opens one grouped PR per folder each Monday for patch and minor
+# updates (and one for security fixes). Major updates still come one per PR so
+# they can be reviewed on their own. The dependabot-auto-merge job in ci.yml merges
+# the patch/minor PRs once CI passes; majors are left open for a person.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "America/Chicago"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "deps"
+    groups:
+      server-minor-and-patch:
+        applies-to: version-updates
+        update-types: ["minor", "patch"]
+      server-security:
+        applies-to: security-updates
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "npm"
+    directory: "/client"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "America/Chicago"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "deps(client)"
+    groups:
+      client-minor-and-patch:
+        applies-to: version-updates
+        update-types: ["minor", "patch"]
+      client-security:
+        applies-to: security-updates
+        update-types: ["minor", "patch"]
