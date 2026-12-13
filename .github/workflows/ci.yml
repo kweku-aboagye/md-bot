@@ -28,8 +28,7 @@ jobs:
       - run: npm run build
 
   # Merges Dependabot PRs that only contain patch or minor updates, and only
-  # after the build above has passed. Major updates get a label and are left
-  # open for a person to decide.
+  # after the build above has passed.
   dependabot-auto-merge:
     needs: build
     runs-on: ubuntu-latest
@@ -52,8 +51,25 @@ jobs:
         if: steps.meta.outputs.update-type == 'version-update:semver-patch' || steps.meta.outputs.update-type == 'version-update:semver-minor'
         run: gh pr merge --squash "$PR_URL"
 
+
+  # Labels major Dependabot updates for a person, whether or not they build.
+  # Runs on its own so a failing build still gets the label.
+  dependabot-flag-major:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'kweku-aboagye/md-bot'
+    permissions:
+      pull-requests: write
+    env:
+      PR_URL: ${{ github.event.pull_request.html_url }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Read Dependabot metadata
+        id: meta
+        uses: dependabot/fetch-metadata@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Flag major updates for review
         if: steps.meta.outputs.update-type == 'version-update:semver-major'
-        run: |
-          gh label create needs-human-review --color B60205 --description "Major dependency update; needs a person" 2>/dev/null || true
-          gh pr edit "$PR_URL" --add-label needs-human-review
+        run: gh pr edit "$PR_URL" --add-label needs-human-review
