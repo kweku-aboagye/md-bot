@@ -7,8 +7,8 @@ function maskPhone(phone: string): string {
 }
 
 const upsertSchema = z.object({
-  email: z.string().trim().email(),
-  phone: z.string().trim().regex(/^\+1\d{10}$/, 'Phone must be E.164 format: +1XXXXXXXXXX'),
+  email: z.string({ error: 'Email is required' }).trim().pipe(z.email({ error: 'Invalid email address' })),
+  phone: z.string({ error: 'Phone is required' }).trim().regex(/^\+1\d{10}$/, 'Phone must be E.164 format: +1XXXXXXXXXX'),
   name: z.string().optional().transform((v) => {
     const trimmed = v?.trim();
     return trimmed || undefined;
