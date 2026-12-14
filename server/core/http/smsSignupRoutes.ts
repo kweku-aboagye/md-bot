@@ -17,7 +17,7 @@ function normalizePhone(raw: string): string | null {
 }
 
 const signupSchema = z.object({
-  phone: z.string().min(1, 'Phone number is required'),
+  phone: z.string({ error: 'Phone number is required' }).min(1, 'Phone number is required'),
 });
 
 export function registerSmsSignupRoutes(app: Express): void {
