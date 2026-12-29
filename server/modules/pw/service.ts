@@ -89,7 +89,7 @@ export async function runValidation(
 
     result.emailsSent = allEmailsSent;
   } catch (err: any) {
-    result.error = err.message || 'Unknown error during P&W validation';
+    result.error = err.message || 'Unknown error during Shekinah Praise validation';
     log(`P&W validation failed: ${result.error}`, 'pw');
   }
 

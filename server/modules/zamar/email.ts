@@ -21,7 +21,7 @@ function formatSunday(isoDate: string): string {
 function groupLabel(group: ZamarSong['group']): string {
   switch (group) {
     case 'P&W':
-      return 'Praise & Worship';
+      return 'Shekinah Praise';
     case 'HGH':
       return 'His Glory Heralds';
     case 'Celestial':
@@ -87,13 +87,13 @@ export function buildZamarPrepEmail(result: ZamarPrepResult): string {
           result.songs.filter((s) => s.serviceDate === date && s.group === group);
         return `
           <h2 style="margin: 28px 0 4px; font-size: 15px; color: #1a1a1a; border-bottom: 1px solid #eeeeee; padding-bottom: 6px;">${escapeHtml(formatSunday(date))}</h2>
-          ${teamBlock('Praise & Worship', forDate('P&W'), isSunday)}
+          ${teamBlock('Shekinah Praise', forDate('P&W'), isSunday)}
           ${teamBlock('His Glory Heralds', forDate('HGH'), isSunday)}
           ${teamBlock('Celestial Choir', forDate('Celestial'), isSunday)}
         `;
       }).join('')
     : [
-        teamBlock('Praise & Worship', result.songs.filter((s) => s.group === 'P&W'), true),
+        teamBlock('Shekinah Praise', result.songs.filter((s) => s.group === 'P&W'), true),
         teamBlock('His Glory Heralds', result.songs.filter((s) => s.group === 'HGH'), true),
         teamBlock('Celestial Choir', result.songs.filter((s) => s.group === 'Celestial'), true),
       ].join('');
@@ -105,7 +105,7 @@ export function buildZamarPrepEmail(result: ZamarPrepResult): string {
   // without a date are treated as the Sunday's, the same assumption the
   // per-service grouping makes.
   const missingGroups = ([
-    ['P&W', 'Praise & Worship'],
+    ['P&W', 'Shekinah Praise'],
     ['HGH', 'His Glory Heralds'],
     ['Celestial', 'Celestial Choir'],
   ] as Array<[ZamarSong['group'], string]>)

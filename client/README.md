@@ -32,14 +32,14 @@ The dashboard is a responsive web app intended to render cleanly across phone, t
 ## Tabs
 
 - `Overview`
-  - Praise & Worship
+  - Shekinah Praise
   - Celestial Choir
   - His Glory Heralds selection
   - Zamar band
   - HGH gap report
 - `Schedule`
-  - Mon–Sat `9 AM CT`: P&W, Celestial, HGH selection
-  - Mon–Sat `5 PM CT`: P&W, Celestial, HGH selection
+  - Mon–Sat `9 AM CT`: Shekinah Praise, Celestial, HGH selection
+  - Mon–Sat `5 PM CT`: Shekinah Praise, Celestial, HGH selection
   - Monday `9 AM CT`: HGH gap report
   - Wednesday `12 PM CT`: Zamar prep
 

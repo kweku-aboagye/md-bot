@@ -11,7 +11,7 @@ const PW_SETLIST_URL = `https://docs.google.com/document/d/${DOCUMENT_ID}`;
 
 function buildPwAction() {
   return {
-    label: 'Open P&W setlist document',
+    label: 'Open Shekinah Praise setlist document',
     url: PW_SETLIST_URL,
   };
 }

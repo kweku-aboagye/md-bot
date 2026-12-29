@@ -135,7 +135,7 @@ function PWPanel({ targetSunday }: { targetSunday: string }) {
   return (
     <Card>
       <SectionHeader
-        accent={T.indigo} icon="🎵" title="Praise & Worship"
+        accent={T.indigo} icon="🎵" title="Shekinah Praise"
         subtitle={subtitle}
       />
       {loading && <LoadingState />}
@@ -164,7 +164,7 @@ function PWPanel({ targetSunday }: { targetSunday: string }) {
         )
       )}
       <div className="action-row">
-        <SheetLink href={LINKS.pw} label="Open P&W Doc" />
+        <SheetLink href={LINKS.pw} label="Open Shekinah Praise Doc" />
         <RunButton route="/api/test/pw-reminder" label="Send Reminder" onDone={reload} disabled={remindersSatisfied} />
       </div>
     </Card>
@@ -327,7 +327,7 @@ function ZamarPanel() {
 
   const groups = ["P&W", "HGH", "Celestial"] as const;
   const groupMeta = {
-    "P&W":       { color: T.indigo, label: "Praise & Worship" },
+    "P&W":       { color: T.indigo, label: "Shekinah Praise" },
     "HGH":       { color: T.amber,  label: "His Glory Heralds" },
     "Celestial": { color: T.purple, label: "Celestial Choir" },
   };
