@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Compiles the target Sunday songs from P&W, HGH, and Celestial, exposes that combined list to the dashboard, and emails the prep list on demand or on schedule.
+Compiles the target Sunday songs from Shekinah Praise, HGH, and Celestial, exposes that combined list to the dashboard, and emails the prep list on demand or on schedule.
 
 ## Source Files
 
@@ -12,7 +12,7 @@ Compiles the target Sunday songs from P&W, HGH, and Celestial, exposes that comb
 
 ## Inputs
 
-- P&W songs from the target Sunday week in the Google Doc
+- Shekinah Praise songs from the target Sunday week in the Google Doc
 - at most one HGH song from the target Sunday row in the HGH sheet
 - at most one Celestial song from the target Sunday row in the Celestial sheet
 
@@ -47,5 +47,5 @@ Compiles the target Sunday songs from P&W, HGH, and Celestial, exposes that comb
 
 - `npm run dev`
 - `GET /api/zamar/status`
-- verify songs are grouped across P&W, HGH, and Celestial
+- verify songs are grouped across Shekinah Praise, HGH, and Celestial
 - `POST /api/test/zamar-prep`

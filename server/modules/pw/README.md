@@ -1,15 +1,15 @@
-# Praise & Worship Module
+# Shekinah Praise Module
 
 ## Purpose
 
-Reads the P&W Google Doc for the target Sunday week, validates each required section, exposes read-only status, and sends reminder emails when sections are incomplete.
+Reads the Shekinah Praise Google Doc for the target Sunday week, validates each required section, exposes read-only status, and sends reminder emails when sections are incomplete.
 
 ## Source Files
 
 - `document-reader.ts` parses the Google Doc
 - `validator.ts` computes section status and sends reminder emails
 - `service.ts` owns status and validation runs
-- `routes.ts` mounts P&W endpoints
+- `routes.ts` mounts Shekinah Praise endpoints
 
 ## Data Source
 
@@ -55,7 +55,7 @@ the same cut-off at the Wednesday deadline as every other reminder.
 
 - reminder emails use the shared mailer in `server/core/email/mailer.ts`
 - reminder HTML is built through the shared responsive reminder template in `server/core/email/reminder-template.ts`
-- manual and scheduled P&W runs use the same provider configuration
+- manual and scheduled Shekinah Praise runs use the same provider configuration
 - on Railway, that should normally be `Resend`
 - missing-leader alerts: `PRAISE_AND_WORSHIP_EMAILS` (comma-separated) + `ADMIN_EMAIL` always appended
 - leader reminders (missing songs/links): sent directly to the leader email parsed from the Google Doc

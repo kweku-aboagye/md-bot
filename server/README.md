@@ -43,7 +43,7 @@ Optional:
 - `ADMIN_EMAIL` always appended to every group recipient list and used by `/api/test/send-email`
 - `CELESTIAL_CHOIR_EMAILS` comma-separated recipients for Celestial missing-hymn alerts; `ADMIN_EMAIL` is always appended automatically
 - `HIS_GLORY_HERALDS_EMAILS` comma-separated recipients for HGH selection reminders; `ADMIN_EMAIL` is always appended automatically
-- `PRAISE_AND_WORSHIP_EMAILS` comma-separated recipients for P&W missing-leader alerts; `ADMIN_EMAIL` is always appended automatically
+- `PRAISE_AND_WORSHIP_EMAILS` comma-separated recipients for Shekinah Praise missing-leader alerts; `ADMIN_EMAIL` is always appended automatically
 - `ZAMAR_BAND_EMAILS` comma-separated recipients for Zamar prep emails; `ADMIN_EMAIL` is always appended automatically
 
 Required for SMS delivery (all optional — SMS is silently skipped when unset):
@@ -138,8 +138,8 @@ Required for SMS delivery (all optional — SMS is silently skipped when unset):
 
 ## Schedule
 
-- Mon–Sat `9 AM CT`: P&W validation, Celestial check, HGH selection check
-- Mon–Sat `5 PM CT`: P&W validation, Celestial check, HGH selection check
+- Mon–Sat `9 AM CT`: Shekinah Praise validation, Celestial check, HGH selection check
+- Mon–Sat `5 PM CT`: Shekinah Praise validation, Celestial check, HGH selection check
 - Monday `9 AM CT`: HGH gap report
 - Wednesday `12 PM CT`: Zamar prep — the music deadline
 

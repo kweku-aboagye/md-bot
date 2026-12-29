@@ -7,7 +7,7 @@ const ROWS = [
     days: "Mon – Sat",
     time: "9 AM CT",
     modules: [
-      "Praise & Worship Readiness Check",
+      "Shekinah Praise Readiness Check",
       "Celestial Choir Hymn Check",
       "His Glory Heralds Song Check",
     ],
@@ -17,7 +17,7 @@ const ROWS = [
     days: "Mon – Sat",
     time: "5 PM CT",
     modules: [
-      "Praise & Worship Readiness Check",
+      "Shekinah Praise Readiness Check",
       "Celestial Choir Hymn Check",
       "His Glory Heralds Song Check",
     ],
@@ -121,8 +121,8 @@ export function Schedule() {
   const emailRouting = data?.emailRouting;
 
   const emails = [
-    { trigger: "Praise & Worship missing songs or links", freq: "2×/day until Wed", color: T.indigo, to: emailRouting?.pwIncomplete ?? "Section leader" },
-    { trigger: "Praise & Worship leader missing", freq: "2×/day until Wed", color: T.red, to: emailRouting?.pwMissingLeader.join(', ') ?? 'Not configured' },
+    { trigger: "Shekinah Praise missing songs or links", freq: "2×/day until Wed", color: T.indigo, to: emailRouting?.pwIncomplete ?? "Section leader" },
+    { trigger: "Shekinah Praise leader missing", freq: "2×/day until Wed", color: T.red, to: emailRouting?.pwMissingLeader.join(', ') ?? 'Not configured' },
     { trigger: "No service section in the document", freq: "2×/day until Wed", color: T.red, to: emailRouting?.pwMissingService.join(', ') ?? 'Not configured' },
     { trigger: "Celestial Choir hymn not selected", freq: "2×/day until Wed", color: T.purple, to: emailRouting?.celestial.join(', ') ?? 'Not configured' },
     { trigger: "His Glory Heralds song not selected", freq: "2×/day until Wed", color: T.amber, to: emailRouting?.hghSelection.join(', ') ?? 'Not configured' },
